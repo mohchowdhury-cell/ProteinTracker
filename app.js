@@ -1,5 +1,7 @@
 // Load environment variables
-process.loadEnvFile();
+if (!process.env.MONGODB_URI) {
+    process.loadEnvFile();
+}
 
 // Connect to MongoDB
 var mongoose = require('mongoose');
