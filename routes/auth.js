@@ -3,6 +3,7 @@ var router = express.Router();
 var passport = require('passport');
 var LocalStrategy = require('passport-local');
 var GitHubStrategy = require('passport-github2').Strategy;
+var GoogleStrategy = require('passport-google-oauth20').Strategy;
 var crypto = require('crypto');
 var User = require('../models/user');
 
@@ -43,9 +44,25 @@ if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
     }));
 }
 
+// Google authentication
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    passport.use(new GoogleStrategy({
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        callbackURL: 'https://proteintracker.onrender.com/auth/google/callback',
+        state: true
+    }, function(accessToken, refreshToken, profile, done) {
+        return done(null, {
+            id: profile.id,
+            username: profile.displayName,
+            provider: 'google'
+        });
+    }));
+}
+
 // Save user session
 passport.serializeUser(function(user, done) {
-    if (user.provider === 'github') {
+    if (user.provider === 'github' || user.provider === 'google') {
         return done(null, user);
     }
 
@@ -54,7 +71,7 @@ passport.serializeUser(function(user, done) {
 
 passport.deserializeUser(async function(id, done) {
     try {
-        if (id.provider === 'github') {
+        if (id.provider === 'github' || id.provider === 'google') {
             return done(null, id);
         }
 
@@ -68,8 +85,17 @@ passport.deserializeUser(async function(id, done) {
 // GitHub login
 router.get('/auth/github', passport.authenticate('github'));
 
-// GitHub callback
 router.get('/auth/github/callback', passport.authenticate('github', {
+    successRedirect: '/foods',
+    failureRedirect: '/login'
+}));
+
+// Google login
+router.get('/auth/google', passport.authenticate('google', {
+    scope: ['profile', 'email']
+}));
+
+router.get('/auth/google/callback', passport.authenticate('google', {
     successRedirect: '/foods',
     failureRedirect: '/login'
 }));
