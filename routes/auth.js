@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 var passport = require('passport');
 var LocalStrategy = require('passport-local');
+var GitHubStrategy = require('passport-github2').Strategy;
 var crypto = require('crypto');
 var User = require('../models/user');
 
@@ -26,19 +27,52 @@ passport.use(new LocalStrategy(async function(username, password, done) {
     }
 }));
 
+// GitHub authentication
+if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+    passport.use(new GitHubStrategy({
+        clientID: process.env.GITHUB_CLIENT_ID,
+        clientSecret: process.env.GITHUB_CLIENT_SECRET,
+        callbackURL: 'https://proteintracker.onrender.com/auth/github/callback',
+        state: true
+    }, function(accessToken, refreshToken, profile, done) {
+        return done(null, {
+            id: profile.id,
+            username: profile.username,
+            provider: 'github'
+        });
+    }));
+}
+
 // Save user session
 passport.serializeUser(function(user, done) {
+    if (user.provider === 'github') {
+        return done(null, user);
+    }
+
     done(null, user.id);
 });
 
 passport.deserializeUser(async function(id, done) {
     try {
+        if (id.provider === 'github') {
+            return done(null, id);
+        }
+
         var user = await User.findById(id);
         done(null, user);
     } catch (err) {
         done(err);
     }
 });
+
+// GitHub login
+router.get('/auth/github', passport.authenticate('github'));
+
+// GitHub callback
+router.get('/auth/github/callback', passport.authenticate('github', {
+    successRedirect: '/foods',
+    failureRedirect: '/login'
+}));
 
 // Show registration page
 router.get('/register', function(req, res) {
