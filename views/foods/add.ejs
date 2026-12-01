@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<%- include('../partials/main_nav') %>
+
+<h1>Add Food</h1>
+
+<form method="POST" action="/foods/add">
+
+    <label>Food Name:</label>
+    <input type="text" name="name" required>
+
+    <label>Protein (g):</label>
+    <input type="number" name="protein" required>
+
+    <label>Calories:</label>
+    <input type="number" name="calories" required>
+
+    <label>Date:</label>
+    <input type="date" name="date" required>
+
+    <button type="submit">Add Food</button>
+
+</form>
+
+<%- include('../partials/footer') %>

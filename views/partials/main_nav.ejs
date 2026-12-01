@@ -1,0 +1,15 @@
+<!-- Navigation bar -->
+<nav>
+    <a href="/">ProteinTracker</a>
+    <a href="/">Home</a>
+    <a href="/foods">Food List</a>
+
+    <% if (user) { %>
+        <form method="POST" action="/logout" style="display: inline;">
+            <button type="submit">Logout</button>
+        </form>
+    <% } else { %>
+        <a href="/register">Register</a>
+        <a href="/login">Login</a>
+    <% } %>
+</nav>

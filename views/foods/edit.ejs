@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<%- include('../partials/main_nav') %>
+
+<h1>Edit Food</h1>
+
+<form method="POST" action="/foods/edit/<%= food._id %>">
+
+    <label>Food Name:</label>
+    <input type="text" name="name" value="<%= food.name %>" required>
+
+    <label>Protein (g):</label>
+    <input type="number" name="protein" value="<%= food.protein %>" required>
+
+    <label>Calories:</label>
+    <input type="number" name="calories" value="<%= food.calories %>" required>
+
+    <label>Date:</label>
+    <input type="date" name="date" value="<%= food.date.toISOString().split('T')[0] %>" required>
+
+    <button type="submit">Update Food</button>
+
+</form>
+
+<%- include('../partials/footer') %>

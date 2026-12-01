@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<%- include('../partials/main_nav') %>
+
+<h1>Food List</h1>
+
+<%
+    var totalProtein = 0;
+    var totalCalories = 0;
+
+    foods.forEach(function(food) {
+        totalProtein += food.protein;
+        totalCalories += food.calories;
+    });
+%>
+
+<p>Total Protein: <%= totalProtein %> g</p>
+<p>Total Calories: <%= totalCalories %> kcal</p>
+
+<% if (user) { %>
+    <div class="text-center">
+        <a href="/foods/add" class="btn btn-primary">Add Food</a>
+    </div>
+<% } %>
+
+<table>
+    <tr>
+        <th>Food Name</th>
+        <th>Protein (g)</th>
+        <th>Calories</th>
+        <th>Date</th>
+
+        <% if (user) { %>
+            <th>Actions</th>
+        <% } %>
+    </tr>
+
+    <% foods.forEach(function(food) { %>
+        <tr>
+            <td><%= food.name %></td>
+            <td><%= food.protein %></td>
+            <td><%= food.calories %></td>
+            <td><%= food.date.toISOString().split('T')[0] %></td>
+
+            <% if (user) { %>
+                <td>
+                    <a href="/foods/edit/<%= food._id %>" class="btn btn-warning">Edit</a>
+
+                    <form method="POST" action="/foods/delete/<%= food._id %>" onsubmit="return confirm('Are you sure you want to delete this food?')">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            <% } %>
+        </tr>
+    <% }); %>
+</table>
+
+<%- include('../partials/footer') %>
