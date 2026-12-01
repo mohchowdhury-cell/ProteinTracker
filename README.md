@@ -29,3 +29,6 @@ https://proteintracker.onrender.com
 
 ## GitHub Repository
 https://github.com/mohchowdhury-cell/ProteinTracker
+
+## Web Design
+For ProteinTracker I used custom CSS with a dark theme to style the website.
